@@ -96,9 +96,10 @@ if ($Target.Equals("Release")) {
     Copy-Item -Path "$TargetPath\$TargetAssembly" -Destination "$PackagePath\plugins\$TargetAssembly" -Force
     # README and CHANGELOG live at the repository root only; both are copied
     # into Package/ so the zip ships them (Nexus extracts CHANGELOG.md from it).
-    # The packaged README has every block between the exclude markers removed.
+    # The packaged README has the exclude marker comments removed.
     $readmeContent = Get-Content -LiteralPath $ReadmePath -Raw
-    $readmeContent = [regex]::Replace($readmeContent, '(?s)(?:\r\n|\r|\n)?<!-- begin-exclude -->.+?<!-- end-exclude -->(?:\r\n|\r|\n)?', '')
+    $readmeContent = [regex]::Replace($readmeContent, '(?s)(?:\r\n|\r|\n)?<!-- begin-exclude -->(?:\r\n|\r|\n)?', '')
+    $readmeContent = [regex]::Replace($readmeContent, '(?s)(?:\r\n|\r|\n)?<!-- end-exclude -->(?:\r\n|\r|\n)?', '')
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText("$PackagePath\README.md", $readmeContent, $utf8NoBom)
     Copy-Item -Path $ChangelogPath -Destination "$PackagePath\CHANGELOG.md" -Force
